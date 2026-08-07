@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Explore movies — MovieSearch{% endblock %}
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">A little inspiration</p>
+    <h1>Explore movies</h1>
+    <p>Browse a mix of crowd favorites, then open any title for the full details.</p>
+</section>
+
+{% if error %}
+<div class="notice" role="alert">
+    <span aria-hidden="true">⚠️</span>
+    <div><strong>Featured movies are unavailable.</strong><p>{{ error }}</p></div>
+</div>
+{% endif %}
+
+{% if movies %}
+<section class="movie-grid" aria-label="Featured movies">
+    {% for movie in movies %}
+    <a class="movie-card" href="{{ url_for('movie_search', movie=movie.Title) }}">
+        <div class="card-poster">
+            {% if movie.Poster and movie.Poster != 'N/A' %}
+            <img src="{{ movie.Poster }}" alt="Poster for {{ movie.Title }}" loading="lazy">
+            {% else %}
+            <div class="poster-placeholder"><span>🎞️</span>No poster</div>
+            {% endif %}
+            <span class="card-action" aria-hidden="true">View details →</span>
+        </div>
+        <h2>{{ movie.Title }}</h2>
+        <p>{{ movie.Year }}</p>
+    </a>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

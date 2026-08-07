@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{% if movie %}{{ movie.Title }}{% else %}Search movies{% endif %} — MovieSearch{% endblock %}
+{% block body_class %}inner-page{% endblock %}
+
+{% block content %}
+<section class="page-heading compact-heading">
+    <p class="eyebrow">Search the OMDb collection</p>
+    <h1>Find a movie</h1>
+    <form class="search-form" method="get" action="{{ url_for('movie_search') }}">
+        <label class="sr-only" for="movie">Movie title</label>
+        <input id="movie" type="search" name="movie" value="{{ query }}" placeholder="Enter a movie title" required autofocus autocomplete="off">
+        <button type="submit">Search</button>
+    </form>
+</section>
+
+{% if error %}
+<div class="notice" role="alert">
+    <span aria-hidden="true">⚠️</span>
+    <div><strong>We couldn't find that one.</strong><p>{{ error }}</p></div>
+</div>
+{% elif movie %}
+<article class="movie-detail">
+    <div class="poster-wrap">
+        {% if movie.Poster and movie.Poster != 'N/A' %}
+        <img src="{{ movie.Poster }}" alt="Poster for {{ movie.Title }}">
+        {% else %}
+        <div class="poster-placeholder" aria-label="No poster available"><span>🎞️</span>No poster available</div>
+        {% endif %}
+    </div>
+    <div class="movie-info">
+        <div class="movie-title-row">
+            <div>
+                <p class="eyebrow">Movie details</p>
+                <h2>{{ movie.Title }}</h2>
+            </div>
+            {% if movie.imdbRating and movie.imdbRating != 'N/A' %}
+            <div class="rating" aria-label="IMDb rating {{ movie.imdbRating }} out of 10">
+                <span aria-hidden="true">★</span><strong>{{ movie.imdbRating }}</strong><small>/ 10</small>
+            </div>
+            {% endif %}
+        </div>
+        <div class="meta-line">
+            <span>{{ movie.Year }}</span>
+            {% if movie.Rated and movie.Rated != 'N/A' %}<span>{{ movie.Rated }}</span>{% endif %}
+            {% if movie.Runtime and movie.Runtime != 'N/A' %}<span>{{ movie.Runtime }}</span>{% endif %}
+        </div>
+        {% if movie.Genre and movie.Genre != 'N/A' %}
+        <div class="chips">
+            {% for genre in movie.Genre.split(',') %}<span>{{ genre.strip() }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        <p class="plot">{{ movie.Plot }}</p>
+        <dl class="credits">
+            <div><dt>Director</dt><dd>{{ movie.Director }}</dd></div>
+            <div><dt>Cast</dt><dd>{{ movie.Actors }}</dd></div>
+            <div><dt>Language</dt><dd>{{ movie.Language }}</dd></div>
+            <div><dt>Country</dt><dd>{{ movie.Country }}</dd></div>
+        </dl>
+        {% if movie.Ratings %}
+        <div class="ratings-list">
+            {% for rating in movie.Ratings %}
+            <div><span>{{ rating.Source }}</span><strong>{{ rating.Value }}</strong></div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</article>
+{% else %}
+<section class="empty-state">
+    <span aria-hidden="true">🍿</span>
+    <h2>What are you watching tonight?</h2>
+    <p>Enter a title above to see its poster, plot, cast, director, and ratings.</p>
+</section>
+{% endif %}
+{% endblock %}
